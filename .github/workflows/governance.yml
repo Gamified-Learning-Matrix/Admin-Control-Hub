@@ -1,8 +1,10 @@
 name: Agent Governance Review
 
 on:
+  pull_request:
+    types: [opened, reopened, synchronize]
   pull_request_review:
-    types: [submitted]
+    types: [submitted, dismissed]
   issue_comment:
     types: [created]
   workflow_dispatch:
@@ -14,12 +16,13 @@ on:
 
 permissions:
   pull-requests: write
-  contents: write
+  issues: write
+  contents: read
 
 jobs:
   tally-governance:
     runs-on: ubuntu-latest
-    if: github.event.pull_request != null || github.event_name == 'workflow_dispatch'
+    if: github.event.pull_request != null || github.event_name == 'workflow_dispatch' || (github.event.issue.pull_request != null && github.event.comment.user.type != 'Bot')
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -33,9 +36,8 @@ jobs:
         uses: actions/github-script@v7
         with:
           script: |
-            const prNumber = context.payload.pull_request
-              ? context.payload.pull_request.number
-              : parseInt(context.payload.inputs.pr_number, 10);
+            const prNumber = context.payload.pull_request?.number ?? context.payload.issue?.number ?? Number(context.payload.inputs?.pr_number);
+            if (!Number.isInteger(prNumber) || prNumber < 1) throw new Error('Invalid PR number');
 
             const weights = {
               user: 4,
@@ -45,7 +47,7 @@ jobs:
             };
 
             // Fetch reviews
-            const reviews = await github.rest.pulls.listReviews({
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
               owner: context.repo.owner,
               repo: context.repo.repo,
               pull_number: prNumber,
@@ -53,10 +55,12 @@ jobs:
 
             // Map latest state per user/agent
             const latestReviews = new Map();
-            for (const r of reviews.data) {
+            for (const r of reviews) {
               const username = r.user.login;
               if (r.state === 'APPROVED' || r.state === 'CHANGES_REQUESTED') {
                 latestReviews.set(username, r.state);
+              } else if (r.state === 'DISMISSED') {
+                latestReviews.delete(username);
               }
             }
 
@@ -115,6 +119,6 @@ jobs:
               body: `### ⚖️ Multi-Agent Governance Tally\n\n- **Status:** ${passed ? '✅ PASSED' : '⏳ PENDING / REJECTED'}\n- **Summary:** ${reason}\n- **Scores:** Approve: ${approveScore} | Reject: ${rejectScore}`,
             });
 
-            if (!passed && rejectCount > 0) {
+            if (!passed) {
               core.setFailed(`Governance vote failed: ${reason}`);
             }
