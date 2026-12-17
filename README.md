@@ -1,6 +1,8 @@
 # Voice of Jesus Ministry
 
-A free ministry and learning hub: Scripture practice, small games, and a local study workspace.
+Voice of Jesus Ministry is a registered nonprofit sharing Bible study, Scripture practice, and learning resources.
+
+**Ministry domain:** [voiceofjesusministry.net](https://voiceofjesusministry.net)
 
 This repository is a fork of the [Voice of Jesus Ministry website](https://github.com/Voice-of-Jesus-Ministry/website). See upstream for the current source, setup instructions, and feature updates. The routes and commands below describe this fork's branch.
 
@@ -39,7 +41,9 @@ npm start
 
 ## Deployment
 
-See [deployment instructions](docs/deployment.md). This branch is ready for a Next.js hosting preview after the hosting account/project is connected. This README does not assert that the branch has been deployed or that a domain is configured.
+The ministry has a published [ChatGPT Site](https://voice-of-jesus-ministry.gulfnexus.chatgpt.site). The ministry domain and its `www` address are attached to that Site; SSL validation was pending when checked on December 17, 2026. Verify the current domain and certificate status before relying on the custom domain.
+
+This repository is a separate GitHub fork. Its connection to any live deployment has not been verified. For this branch's deployment notes, see [deployment instructions](docs/deployment.md).
 
 No environment variables, paid API services, auth backend, or payment provider are needed for this guest release. Before enabling real integrations, add authenticated server endpoints, encrypted token storage, revocable authorization, provider allowlists, usage controls, and server-owned scores/rewards. Never collect provider keys in browser storage.
 
@@ -53,7 +57,7 @@ Next: a canonical, corrected Star Match engine; real accounts and verified rewar
 
 ## Ministry links
 
-- Intended ministry domain: https://voiceofjesusministry.net
+- Website: https://voiceofjesusministry.net
 - Recordings: https://youtube.com/@voiceofjesusnetwork
 - Bible study: Thursdays at 8 pm Eastern
 - Community: https://m.me/cm/AbYwya7_jv6a4Y_v/?send_source=cm%3Acopy_invite_link
